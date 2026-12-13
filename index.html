@@ -75,7 +75,7 @@ const setId=(a,id)=>{if(id){a.href='https://drive.google.com/uc?export=download&
 const setLink=(a,n)=>setId(a,links[n]);
 const isV=()=>cat==='video';
 function draw(){
-  for(const [box,o,v,f] of [['cats',{...CATS,video:'Videolar'},cat,k=>cat=k],['places',PL,place,k=>place=k]]){
+  for(const [box,o,v,f] of [['cats',{video:'Videolar',...CATS},cat,k=>cat=k],['places',PL,place,k=>place=k]]){
     $(box).replaceChildren(...Object.entries(o).map(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.className=k===v?'on':'';b.onclick=()=>{f(k);draw()};return b}));
   }
   $('places').hidden=isV();
