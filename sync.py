@@ -1,5 +1,5 @@
 # Herkese açık Drive klasörünü okuyup links.json ve videos.json üretir.
-import json,re,html,urllib.request
+import json,re,html,os,urllib.request
 ROOT='1ZRws114kGag9geaWEPG65yL0mTwUaO5S'
 VIDEO=('.mp4','.mov','.m4v','.webm','.mkv','.avi')
 def ls(fid):
@@ -19,6 +19,17 @@ except Exception as e:
     print('Drive okunamadı (klasör herkese açık mı?):',e); raise SystemExit(0)
 links={re.sub(r'(_00001_)?\.png$','',n):i for i,n in files if n.lower().endswith('.png')}
 videos=sorted([{'id':i,'name':n} for i,n in files if n.lower().endswith(VIDEO)],key=lambda v:v['name'])
+# Videolar siteyle birlikte yayınlanır ki Drive oynatıcısının düğmeleri görüntüyü kapatmasın.
+os.makedirs('v',exist_ok=True)
+for v in videos:
+    out='v/d_'+v['id']+'.mp4'
+    try:
+        req=urllib.request.Request('https://drive.usercontent.google.com/download?export=download&confirm=t&id='+v['id'],headers={'User-Agent':'Mozilla/5.0'})
+        data=urllib.request.urlopen(req,timeout=300).read()
+        if data[4:8]!=b'ftyp' or len(data)>90_000_000: raise ValueError('video değil ya da çok büyük')
+        open(out,'wb').write(data); v['file']=out
+    except Exception as e: print('indirilemedi',v['name'],e)
+print(sum('file' in v for v in videos),'video dosyası')
 if links: json.dump(links,open('links.json','w'),separators=(',',':'))
 json.dump(videos,open('videos.json','w'),ensure_ascii=False)
 print(len(links),'görsel',len(videos),'video')
