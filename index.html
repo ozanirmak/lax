@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAX — Koleksiyon</title>
+<meta name="description" content="LAX ahşap mobilya koleksiyonu">
+<meta property="og:title" content="LAX — Koleksiyon">
+<meta property="og:image" content="https://ozanirmak.github.io/lax/t/mb3_kanepe_001_ic_genis.webp">
+<link rel="icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F1EB;--sand:#E8E2D8;--ink:#231F20;--mute:#7D7468;--oak:#A57F58;--line:#DCD4C7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.6 Manrope,system-ui,sans-serif}
+header{display:flex;justify-content:center;padding:26px 16px 18px}
+header img{width:118px}
+.hero{max-width:1320px;margin:0 auto;padding:30px 20px 34px;text-align:center}
+h1{font:400 clamp(34px,6vw,64px)/1.08 'Cormorant Garamond',serif}
+.hero p{color:var(--mute);margin-top:12px}
+nav{position:sticky;top:0;z-index:5;background:rgba(244,241,235,.93);backdrop-filter:blur(12px);border-block:1px solid var(--line)}
+.row{display:flex;gap:26px;overflow-x:auto;padding:13px 20px;max-width:1320px;margin:auto;scrollbar-width:none}
+.row>:first-child{margin-left:auto}.row>:last-child{margin-right:auto}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.row button{white-space:nowrap;color:var(--mute);border-bottom:1px solid transparent}
+.row button.on{color:var(--ink);border-color:var(--oak)}
+.sub{display:flex;justify-content:center;gap:8px;padding:22px 0 0}
+.sub button{border:1px solid var(--line);border-radius:30px;padding:4px 18px;font-size:13px}
+.sub button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+main{max-width:1320px;margin:auto;padding:22px 20px 70px;display:grid;gap:28px 18px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+figure img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:var(--sand);cursor:zoom-in;transition:filter .3s}
+figure img:hover{filter:brightness(1.05)}
+figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-top:8px}
+small{font-size:11px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.dl{font-size:12px;font-weight:600;color:var(--oak);text-decoration:none;white-space:nowrap}
+.dl:not([href]){color:#B9B0A3}
+footer{background:var(--ink);color:var(--sand);text-align:center;padding:38px 20px;font-size:13px}
+footer img{width:70px;filter:invert(1);opacity:.85;margin-bottom:10px}
+dialog{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#17151499;color:var(--sand)}
+dialog[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#171514f5}
+dialog img{max-width:96vw;max-height:calc(100dvh - 110px);aspect-ratio:4/5;object-fit:contain}
+dialog .bar{display:flex;flex-direction:column;align-items:center;gap:6px}
+dialog small{color:#A89E91}
+dialog .dl{border:1px solid var(--oak);border-radius:30px;padding:7px 22px;color:var(--sand)}
+dialog .dl:not([href]){border-color:#4A4540;color:#776F65}
+.nv{position:fixed;font-size:34px;color:var(--sand);padding:14px 18px;top:45%}
+#prev{left:0}#next{right:0}#close{top:0;right:0}
+@media(max-width:600px){main{grid-template-columns:1fr 1fr;gap:18px 10px;padding-inline:10px}figcaption{flex-direction:column;gap:0}small{max-width:100%}.nv{top:auto;bottom:18px}#close{top:0;bottom:auto}}
+</style>
+</head>
+<body>
+<header><img src="logo.png" alt="LAX"></header>
+<section class="hero"><h1>Ahşabın yalın hâli</h1><p>Huş kontrplaktan, iç ve dış mekân için tasarlanan parçalar.</p></section>
+<nav><div class="row" id="cats"></div></nav>
+<div class="sub" id="places"></div>
+<main id="grid"></main>
+<footer><img src="logo.png" alt="LAX"><div>LAX Koleksiyon</div></footer>
+<dialog id="box" tabindex="-1" autofocus>
+<button class="nv" id="close" aria-label="Kapat">×</button>
+<button class="nv" id="prev" aria-label="Önceki">‹</button>
+<img id="big" alt="">
+<div class="bar"><a class="dl" id="bdl">Yüksek çözünürlük indir</a><small id="bname"></small></div>
+<button class="nv" id="next" aria-label="Sonraki">›</button>
+</dialog>
+<script>
+const CATS={mb3_kanepe:'Kanepe',mb6_koltuk:'Koltuk',mb4_sallanan:'Sallanan Sandalye',mb9_orta_sehpa:'Orta Sehpa',mb7_sehpa_rafli:'Raflı Sehpa',mb8_tabure:'Tabure',mb5_konsol:'Konsol',mb2_kitaplik:'Kitaplık',mb1_askilik:'Askılık'};
+const PL={'':'Tümü',ic:'İç mekân',dis:'Dış mekân'};
+const $=id=>document.getElementById(id);
+let all=[],links={},cat='mb3_kanepe',place='',list=[],at=0;
+const setLink=(a,n)=>{if(links[n]){a.href='https://drive.google.com/uc?export=download&id='+links[n];a.target='_blank';a.rel='noopener';a.title=''}else{a.removeAttribute('href');a.title='Yakında'}};
+function draw(){
+  for(const [box,o,v,f] of [['cats',CATS,cat,k=>cat=k],['places',PL,place,k=>place=k]]){
+    $(box).replaceChildren(...Object.entries(o).map(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.className=k===v?'on':'';b.onclick=()=>{f(k);draw()};return b}));
+  }
+  list=all.filter(n=>n.startsWith(cat+'_')&&(!place||n.includes('_'+place+'_')));
+  list.sort((a,b)=>b.endsWith('genis')-a.endsWith('genis'));
+  $('grid').replaceChildren(...list.map((n,i)=>{
+    const f=document.createElement('figure');
+    f.innerHTML=`<img loading="lazy" src="t/${n}.webp" alt="LAX ${CATS[cat]}"><figcaption><small>${n}</small><a class="dl">İndir</a></figcaption>`;
+    f.firstChild.onclick=()=>{show(i);$('box').showModal()};
+    setLink(f.querySelector('a'),n);return f}));
+}
+function show(i){at=(i+list.length)%list.length;const n=list[at];$('big').src='g/'+n+'.webp';$('bname').textContent=n;setLink($('bdl'),n)}
+$('prev').onclick=()=>show(at-1);$('next').onclick=()=>show(at+1);$('close').onclick=()=>$('box').close();
+$('box').onclick=e=>{if(e.target===$('box'))$('box').close()};
+addEventListener('keydown',e=>{if(!$('box').open)return;if(e.key==='ArrowLeft')show(at-1);if(e.key==='ArrowRight')show(at+1)});
+let x0;$('box').addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+$('box').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)show(at+(d<0?1:-1))});
+Promise.all(['data.json','links.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.json()))).then(([d,l])=>{all=d;links=l;draw()});
+</script>
+</body>
+</html>
