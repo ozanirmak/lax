@@ -18,7 +18,9 @@ try:
 except Exception as e:
     print('Drive okunamadı (klasör herkese açık mı?):',e); raise SystemExit(0)
 links={re.sub(r'(_00001_)?\.png$','',n):i for i,n in files if n.lower().endswith('.png')}
-videos=sorted([{'id':i,'name':n} for i,n in files if n.lower().endswith(VIDEO)],key=lambda v:v['name'])
+# Arka planı başka bir videoyla aynı olanlar sitede gösterilmez (Drive'da durur).
+SKIP=('s_v2_craneup','s_v2_orbit','s_v4_orbit','v10_01_iskandinav_salon.mp4','v7_01_','v9_02_')
+videos=sorted([{'id':i,'name':n} for i,n in files if n.lower().endswith(VIDEO) and not n.startswith(SKIP)],key=lambda v:v['name'])
 # Videolar siteyle birlikte yayınlanır ki Drive oynatıcısının düğmeleri görüntüyü kapatmasın.
 os.makedirs('v',exist_ok=True)
 for v in videos:

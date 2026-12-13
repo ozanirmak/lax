@@ -70,7 +70,9 @@ dialog iframe{width:min(96vw,1100px);height:calc(100dvh - 140px);border:0;backgr
 <button class="nv" id="next" aria-label="Sonraki">›</button>
 </dialog>
 <script>
-const CATS={mb3_kanepe:'Kanepe',mb6_koltuk:'Koltuk',mb4_sallanan:'Sallanan Sandalye',mb9_orta_sehpa:'Orta Sehpa',mb7_sehpa_rafli:'Raflı Sehpa',mb8_tabure:'Tabure',mb5_konsol:'Konsol',mb2_kitaplik:'Kitaplık',mb1_askilik:'Askılık'};
+const CATS={mb3_kanepe:'Sit X2',mb6_koltuk:'Sit X1',mb4_sallanan:'Sway',mb9_orta_sehpa:'X-High',mb7_sehpa_rafli:'Loop',mb8_tabure:'X-Low',mb5_konsol:'Span',mb2_kitaplik:'Grid',mb1_askilik:'Hang'};
+// Dosya adlarında ürünün model adı görünür.
+const nm=n=>Object.entries(CATS).reduce((s,[k,t])=>s.replace(k,t.replace(' ','')),n);
 const PL={'':'Tümü',ic:'İç mekân',dis:'Dış mekân',video:'Video'};
 const $=id=>document.getElementById(id);
 let all=[],links={},vids=[],local=[],cat='mb3_kanepe',place='',list=[],at=0;
@@ -81,7 +83,7 @@ const isV=()=>place==='video'||cat==='all';
 const prodOf=n=>Object.keys(CATS).find(k=>n.includes(k.split('_')[0]+'_'))||(/^(s_|v\d)/.test(n)?'mb4_sallanan':null);
 const videosOf=c=>[...local.filter(v=>c==='all'||prodOf(v.name)===c).map(v=>({name:v.name,src:v.file,poster:'t/'+v.stem+'.webp'})),
   ...vids.filter(v=>c==='all'||prodOf(v.name)===c).map(v=>({name:v.name,id:v.id,src:v.file,poster:'https://drive.google.com/thumbnail?sz=w640&id='+v.id}))];
-const setDl=(a,v)=>{if(v.id){setId(a,v.id)}else{a.href=v.src;a.download=v.name}};
+const setDl=(a,v)=>{if(v.id){setId(a,v.id)}else{a.href=v.src;a.download=nm(v.name)}};
 function draw(){
   for(const [box,o,v,f] of [['cats',{...CATS,all:'Videolar'},cat,k=>cat=k],['places',PL,place,k=>place=k]]){
     $(box).replaceChildren(...Object.entries(o).map(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.className=k===v?'on':'';b.onclick=()=>{f(k);draw()};return b}));
@@ -91,12 +93,12 @@ function draw(){
     const f=document.createElement('figure');
     f.innerHTML='<div class="vid"><img loading="lazy" alt=""></div><figcaption><small></small><a class="dl">İndir</a></figcaption>';
     const im=f.querySelector('img');im.src=v.poster;im.onclick=()=>{show(i);$('box').showModal()};
-    f.querySelector('small').textContent=v.name;setDl(f.querySelector('a'),v);return f}):[Object.assign(document.createElement('p'),{className:'empty',textContent:'Videolar yakında.'})]));return}
+    f.querySelector('small').textContent=nm(v.name);setDl(f.querySelector('a'),v);return f}):[Object.assign(document.createElement('p'),{className:'empty',textContent:'Videolar yakında.'})]));return}
   list=all.filter(n=>n.startsWith(cat+'_')&&(!place||n.includes('_'+place+'_')));
   list.sort((a,b)=>b.endsWith('genis')-a.endsWith('genis'));
   $('grid').replaceChildren(...list.map((n,i)=>{
     const f=document.createElement('figure');
-    f.innerHTML=`<img loading="lazy" src="t/${n}.webp" alt="LAX ${CATS[cat]}"><figcaption><small>${n}</small><a class="dl">İndir</a></figcaption>`;
+    f.innerHTML=`<img loading="lazy" src="t/${n}.webp" alt="LAX ${CATS[cat]}"><figcaption><small>${nm(n)}</small><a class="dl">İndir</a></figcaption>`;
     f.firstChild.onclick=()=>{show(i);$('box').showModal()};
     setLink(f.querySelector('a'),n);return f}));
 }
@@ -104,8 +106,8 @@ function show(i){at=(i+list.length)%list.length;const n=list[at],v=isV(),drive=v
   $('big').hidden=v;$('vf').hidden=!drive;$('vp').hidden=!v||drive;$('ctl').hidden=!v||drive;
   if(!drive)$('vf').removeAttribute('src');if(!v||drive){$('vp').pause();$('vp').removeAttribute('src')}
   $('bdl').removeAttribute('download');$('bdl').textContent=v?'Videoyu indir':'Yüksek çözünürlük indir';
-  if(v){if(drive)$('vf').src='https://drive.google.com/file/d/'+n.id+'/preview';else{$('vp').src=n.src;$('vp').play().catch(()=>{})}$('bname').textContent=n.name;setDl($('bdl'),n);return}
-  $('big').src='g/'+n+'.webp';$('bname').textContent=n;setLink($('bdl'),n)}
+  if(v){if(drive)$('vf').src='https://drive.google.com/file/d/'+n.id+'/preview';else{$('vp').src=n.src;$('vp').play().catch(()=>{})}$('bname').textContent=nm(n.name);setDl($('bdl'),n);return}
+  $('big').src='g/'+n+'.webp';$('bname').textContent=nm(n);setLink($('bdl'),n)}
 const vp=$('vp'),toggle=()=>vp.paused?vp.play():vp.pause();
 $('pp').onclick=vp.onclick=toggle;vp.onplay=()=>$('pp').textContent='❚❚';vp.onpause=()=>$('pp').textContent='▶';
 vp.ontimeupdate=()=>$('seek').value=vp.duration?vp.currentTime/vp.duration*1000:0;
