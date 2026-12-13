@@ -45,6 +45,10 @@ dialog .dl{border:1px solid var(--oak);border-radius:30px;padding:7px 22px;color
 dialog .dl:not([href]){border-color:#4A4540;color:#776F65}
 .nv{position:fixed;font-size:34px;color:var(--sand);padding:14px 18px;top:45%}
 #prev{left:0}#next{right:0}#close{top:0;right:0}
+dialog iframe{width:min(96vw,1100px);height:calc(100dvh - 140px);border:0;background:#000}
+[hidden]{display:none!important}
+.vid{position:relative}.vid::after{content:'▶';position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);color:#fff;font-size:30px;text-shadow:0 2px 12px #000;pointer-events:none}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px 0}
 @media(max-width:600px){main{grid-template-columns:1fr 1fr;gap:18px 10px;padding-inline:10px}figcaption{flex-direction:column;gap:0}small{max-width:100%}.nv{top:auto;bottom:18px}#close{top:0;bottom:auto}}
 </style>
 </head>
@@ -58,7 +62,7 @@ dialog .dl:not([href]){border-color:#4A4540;color:#776F65}
 <dialog id="box" tabindex="-1" autofocus>
 <button class="nv" id="close" aria-label="Kapat">×</button>
 <button class="nv" id="prev" aria-label="Önceki">‹</button>
-<img id="big" alt="">
+<img id="big" alt=""><iframe id="vf" allow="autoplay; fullscreen" allowfullscreen title="Video" hidden></iframe>
 <div class="bar"><a class="dl" id="bdl">Yüksek çözünürlük indir</a><small id="bname"></small></div>
 <button class="nv" id="next" aria-label="Sonraki">›</button>
 </dialog>
@@ -66,12 +70,20 @@ dialog .dl:not([href]){border-color:#4A4540;color:#776F65}
 const CATS={mb3_kanepe:'Kanepe',mb6_koltuk:'Koltuk',mb4_sallanan:'Sallanan Sandalye',mb9_orta_sehpa:'Orta Sehpa',mb7_sehpa_rafli:'Raflı Sehpa',mb8_tabure:'Tabure',mb5_konsol:'Konsol',mb2_kitaplik:'Kitaplık',mb1_askilik:'Askılık'};
 const PL={'':'Tümü',ic:'İç mekân',dis:'Dış mekân'};
 const $=id=>document.getElementById(id);
-let all=[],links={},cat='mb3_kanepe',place='',list=[],at=0;
-const setLink=(a,n)=>{if(links[n]){a.href='https://drive.google.com/uc?export=download&id='+links[n];a.target='_blank';a.rel='noopener';a.title=''}else{a.removeAttribute('href');a.title='Yakında'}};
+let all=[],links={},vids=[],cat='mb3_kanepe',place='',list=[],at=0;
+const setId=(a,id)=>{if(id){a.href='https://drive.google.com/uc?export=download&id='+id;a.target='_blank';a.rel='noopener';a.title=''}else{a.removeAttribute('href');a.title='Yakında'}};
+const setLink=(a,n)=>setId(a,links[n]);
+const isV=()=>cat==='video';
 function draw(){
-  for(const [box,o,v,f] of [['cats',CATS,cat,k=>cat=k],['places',PL,place,k=>place=k]]){
+  for(const [box,o,v,f] of [['cats',{...CATS,video:'Videolar'},cat,k=>cat=k],['places',PL,place,k=>place=k]]){
     $(box).replaceChildren(...Object.entries(o).map(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.className=k===v?'on':'';b.onclick=()=>{f(k);draw()};return b}));
   }
+  $('places').hidden=isV();
+  if(isV()){list=vids;$('grid').replaceChildren(...(vids.length?vids.map((v,i)=>{
+    const f=document.createElement('figure');
+    f.innerHTML='<div class="vid"><img loading="lazy" alt=""></div><figcaption><small></small><a class="dl">İndir</a></figcaption>';
+    const im=f.querySelector('img');im.src='https://drive.google.com/thumbnail?sz=w640&id='+v.id;im.onclick=()=>{show(i);$('box').showModal()};
+    f.querySelector('small').textContent=v.name;setId(f.querySelector('a'),v.id);return f}):[Object.assign(document.createElement('p'),{className:'empty',textContent:'Videolar yakında.'})]));return}
   list=all.filter(n=>n.startsWith(cat+'_')&&(!place||n.includes('_'+place+'_')));
   list.sort((a,b)=>b.endsWith('genis')-a.endsWith('genis'));
   $('grid').replaceChildren(...list.map((n,i)=>{
@@ -80,13 +92,16 @@ function draw(){
     f.firstChild.onclick=()=>{show(i);$('box').showModal()};
     setLink(f.querySelector('a'),n);return f}));
 }
-function show(i){at=(i+list.length)%list.length;const n=list[at];$('big').src='g/'+n+'.webp';$('bname').textContent=n;setLink($('bdl'),n)}
+function show(i){at=(i+list.length)%list.length;const n=list[at];$('vf').hidden=!isV();$('big').hidden=isV();
+  if(isV()){$('vf').src='https://drive.google.com/file/d/'+n.id+'/preview';$('bname').textContent=n.name;$('bdl').textContent='Videoyu indir';setId($('bdl'),n.id);return}
+  $('bdl').textContent='Yüksek çözünürlük indir';$('big').src='g/'+n+'.webp';$('bname').textContent=n;setLink($('bdl'),n)}
 $('prev').onclick=()=>show(at-1);$('next').onclick=()=>show(at+1);$('close').onclick=()=>$('box').close();
+$('box').addEventListener('close',()=>$('vf').removeAttribute('src'));
 $('box').onclick=e=>{if(e.target===$('box'))$('box').close()};
 addEventListener('keydown',e=>{if(!$('box').open)return;if(e.key==='ArrowLeft')show(at-1);if(e.key==='ArrowRight')show(at+1)});
 let x0;$('box').addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
 $('box').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)show(at+(d<0?1:-1))});
-Promise.all(['data.json','links.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.json()))).then(([d,l])=>{all=d;links=l;draw()});
+Promise.all(['data.json','links.json','videos.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.json()))).then(([d,l,v])=>{all=d;links=l;vids=v;draw()});
 </script>
 </body>
 </html>
