@@ -1,1 +1,72 @@
-[]
+[
+{
+"file": "v/mb2_kitaplik_072_ic_orta_440sn.mp4",
+"stem": "mb2_kitaplik_072_ic_orta",
+"name": "mb2_kitaplik_072_ic_orta_440sn.mp4"
+},
+{
+"file": "v/mb3_kanepe_003_ic_genis_938sn.mp4",
+"stem": "mb3_kanepe_003_ic_genis",
+"name": "mb3_kanepe_003_ic_genis_938sn.mp4"
+},
+{
+"file": "v/mb3_kanepe_044_ic_sol34_763sn.mp4",
+"stem": "mb3_kanepe_044_ic_sol34",
+"name": "mb3_kanepe_044_ic_sol34_763sn.mp4"
+},
+{
+"file": "v/mb3_kanepe_077_dis_sol34_830sn.mp4",
+"stem": "mb3_kanepe_077_dis_sol34",
+"name": "mb3_kanepe_077_dis_sol34_830sn.mp4"
+},
+{
+"file": "v/mb4_sallanan_036_ic_genis_383sn.mp4",
+"stem": "mb4_sallanan_036_ic_genis",
+"name": "mb4_sallanan_036_ic_genis_383sn.mp4"
+},
+{
+"file": "v/mb5_konsol_005_ic_genis_874sn.mp4",
+"stem": "mb5_konsol_005_ic_genis",
+"name": "mb5_konsol_005_ic_genis_874sn.mp4"
+},
+{
+"file": "v/mb5_konsol_031_ic_genis_440sn.mp4",
+"stem": "mb5_konsol_031_ic_genis",
+"name": "mb5_konsol_031_ic_genis_440sn.mp4"
+},
+{
+"file": "v/mb6_koltuk_024_ic_orta_623sn.mp4",
+"stem": "mb6_koltuk_024_ic_orta",
+"name": "mb6_koltuk_024_ic_orta_623sn.mp4"
+},
+{
+"file": "v/mb6_koltuk_064_ic_orta_561sn.mp4",
+"stem": "mb6_koltuk_064_ic_orta",
+"name": "mb6_koltuk_064_ic_orta_561sn.mp4"
+},
+{
+"file": "v/mb7_sehpa_rafli_012_ic_orta_670sn.mp4",
+"stem": "mb7_sehpa_rafli_012_ic_orta",
+"name": "mb7_sehpa_rafli_012_ic_orta_670sn.mp4"
+},
+{
+"file": "v/mb7_sehpa_rafli_055_ic_sol34_676sn.mp4",
+"stem": "mb7_sehpa_rafli_055_ic_sol34",
+"name": "mb7_sehpa_rafli_055_ic_sol34_676sn.mp4"
+},
+{
+"file": "v/mb8_tabure_092_ic_orta_512sn.mp4",
+"stem": "mb8_tabure_092_ic_orta",
+"name": "mb8_tabure_092_ic_orta_512sn.mp4"
+},
+{
+"file": "v/mb9_orta_sehpa_021_ic_orta_436sn.mp4",
+"stem": "mb9_orta_sehpa_021_ic_orta",
+"name": "mb9_orta_sehpa_021_ic_orta_436sn.mp4"
+},
+{
+"file": "v/mb9_orta_sehpa_043_ic_sag34_769sn.mp4",
+"stem": "mb9_orta_sehpa_043_ic_sag34",
+"name": "mb9_orta_sehpa_043_ic_sag34_769sn.mp4"
+}
+]
